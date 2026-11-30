@@ -1,0 +1,55 @@
+03. Taxonomic Harmonisation and Filtering
+
+Taxonomic assignment tables obtained from ENA, PLANiTS2 and the local Sanger reference database were harmonised into a common data structure.
+
+## 1. Input data
+
+- ENA taxonomic assignment tables
+- PLANiTS2 taxonomic assignment tables
+- Sanger taxonomic assignment tables
+- Sample metadata
+
+Both merged and non-merged datasets were included.
+
+## 2. Taxonomic harmonisation
+
+All taxonomic assignment tables were standardised using the following columns:
+
+| Column | Description |
+|---|---|
+| sample | Sample identifier |
+| sample_type | Air, pollen or honey |
+| database | Reference database |
+| processing | Merged or non-merged |
+| read | Read direction |
+| taxonomic_rank | Taxonomic rank |
+| taxon | Assigned taxon |
+| genus | Genus name |
+| species | Species name |
+| abundance | Abundance value |
+| assignment_status | Taxonomic assignment status |
+| qseqid | Query sequence identifier |
+| pident | Percentage sequence identity |
+| genus_original | Original genus name |
+| taxonomy_matched_genus | Matched genus name |
+| kingdom | Kingdom |
+| phylum | Phylum |
+| class | Class |
+| order | Order |
+| family | Family |
+| taxonomy_source | Taxonomic reference source |
+| taxonomy_qc_status | Taxonomic quality control status |
+
+Taxonomic assignments and associated assignment status information were retained according to the database-specific assignment workflows.
+
+## 3. Filtering criteria
+
+| Parameter | Criterion |
+|---|---|
+| Minimum species-level identity | ≥98% |
+| Taxonomic kingdom | Plantae |
+| Missing abundance values | Replaced with zero |
+
+## 4. Output
+
+Harmonised and filtered taxonomic datasets were used to generate abundance matrices for subsequent statistical and ecological analyses.

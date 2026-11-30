@@ -1,0 +1,105 @@
+02. Taxonomic Assignment
+
+Clean FASTA sequences obtained from the merged and non-merged workflows were independently analysed against three reference databases using BLASTn.
+
+## 1. ENA reference database
+
+Reference database: ENA plant nucleotide archive, Release 143.
+
+### BLASTn
+
+```bash
+blastn \
+    -query A1.clean.fasta \
+    -db refs/pln_r143 \
+    -out A1.blast.tsv \
+    -outfmt "6 qseqid sacc pident length mismatch gapopen qstart qend sstart send evalue bitscore qcovs"
+```
+
+For merged sequences, multiple HSPs were retained and evaluated jointly.
+
+### Taxonomic assignment: merged reads
+
+```bash
+python ENA/summarise_species_calls_hspaware.py \
+    --query-dir merged/clean \
+    --blast-dir merged/blast \
+    --manifest refs/pln_r143_manifest.tsv \
+    --min-qcov 90 \
+    --min-pident 97 \
+    --out-calls ENA_merged_calls.tsv \
+    --out-sample ENA_merged_summary.tsv
+```
+
+### Taxonomic assignment: non-merged reads
+
+```bash
+python ENA/summarise_species_calls.py \
+    --query-dir non_merged/R1/clean \
+    --blast-dir non_merged/R1/blast \
+    --manifest refs/pln_r143_manifest.tsv \
+    --min-qcov 90 \
+    --min-pident 97 \
+    --out-calls ENA_R1_calls.tsv \
+    --out-sample ENA_R1_summary.tsv
+```
+
+The same procedure was applied independently to R2 reads.
+
+## 2. PLANiTS2 reference database
+
+Reference archive: `PLANiTS_29-03-2020.zip`
+
+### BLASTn
+
+```bash
+blastn \
+    -query A1.clean.fasta \
+    -db ITS2_db \
+    -out A1.blast.txt \
+    -outfmt 6 \
+    -num_threads 8 \
+    -evalue 1e-20
+```
+
+### Taxonomic assignment
+
+```bash
+python ITS2/merge_blast_tax.py \
+    --blast A1.blast.txt \
+    --taxonomy ITS2_taxonomy \
+    --out A1.taxonomy.tsv
+```
+
+## 3. Local Sanger reference database
+
+Reference database: `mydb_ITS2`
+
+### BLASTn
+
+```bash
+for f in *.clean.fasta; do
+    base=$(basename "$f" .clean.fasta)
+
+    blastn \
+        -query "$f" \
+        -db mydb_ITS2 \
+        -out "${base}.blast_results.tsv" \
+        -outfmt 6
+done
+```
+
+### Taxonomic assignment
+
+```bash
+python Sanger/merge_blast_with_tax_txt.py \
+    --blast *.blast_results.tsv \
+    --tax_txt sanger.taxonomy.txt \
+    --out_dir merged_out
+```
+
+## 4. Output
+
+Taxonomic assignment tables obtained from ENA, PLANiTS2 and the local Sanger reference database were used as input for subsequent taxonomic harmonisation and filtering.
+
+The merged, non-merged R1 and non-merged R2 datasets were processed independently.
